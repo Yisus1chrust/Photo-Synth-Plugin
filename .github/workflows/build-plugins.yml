@@ -1,4 +1,4 @@
-name: Build VST3 & AU Plugins (Eversynth Hybrid Architecture)
+name: Build VST3 & AU Plugins (Photo Synth Hybrid Architecture)
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-web-ui:
@@ -46,7 +46,7 @@ jobs:
       matrix:
         include:
           - name: macOS (Universal VST3 & AU Hybrid)
-            os: macos-14
+            os: macos-15
             artifact_name: PhotoSynth-macOS-Universal
             build_type: Release
             cmake_args: "-DCMAKE_OSX_ARCHITECTURES='arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15"
@@ -98,6 +98,17 @@ jobs:
             ninja-build
           sudo apt-get install -y libwebkit2gtk-4.0-dev || sudo apt-get install -y libwebkit2gtk-4.1-dev || true
 
+      - name: Add swap space (Linux OOM guard)
+        if: runner.os == 'Linux'
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /swapfile || true
+          sudo fallocate -l 6G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
       - name: Install macOS Tools
         if: runner.os == 'macOS'
         run: |
@@ -118,7 +129,7 @@ jobs:
 
       - name: Build Hybrid Plugins
         run: |
-          cmake --build build --config ${{ matrix.build_type }} --parallel
+          cmake --build build --config ${{ matrix.build_type }} --parallel ${{ runner.os == 'Linux' && '2' || '4' }}
 
       - name: Prepare macOS Artifacts
         if: runner.os == 'macOS'

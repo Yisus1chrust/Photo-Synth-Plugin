@@ -158,10 +158,15 @@ PhotoSynthAudioEditor::PhotoSynthAudioEditor (PhotoSynthAudioProcessor& p)
     webBrowser = std::make_unique<juce::WebBrowserComponent> (options);
     addAndMakeVisible (*webBrowser);
 
-    // Initial Plugin Window Dimensions
+    // Freely resizable: the React root scales uniformly (src/main.tsx ViewportScaler, 1280x800
+    // design canvas). Opens at the last-used size (persisted by the processor); 1280x800 on first use.
+    // Read it BEFORE setResizeLimits(): that call clamps the 0x0 editor via setBoundsConstrained()
+    // and fires resized(), which would otherwise overwrite the saved size with the minimum.
+    const int savedW = audioProcessor.getEditorWidth(), savedH = audioProcessor.getEditorHeight();
     setResizable (true, true);
-    setResizeLimits (960, 600, 1920, 1200);
-    setSize (1280, 800);
+    setResizeLimits (PhotoSynthAudioProcessor::minEditorW, PhotoSynthAudioProcessor::minEditorH,
+                     PhotoSynthAudioProcessor::maxEditorW, PhotoSynthAudioProcessor::maxEditorH);
+    setSize (savedW, savedH);
 
     // Host restores (preset / project / undo) while the editor is open -> push to UI.
     audioProcessor.addChangeListener (this);
@@ -228,4 +233,6 @@ void PhotoSynthAudioEditor::resized()
 {
     if (webBrowser != nullptr)
         webBrowser->setBounds (getLocalBounds());
+    if (getWidth() > 0 && getHeight() > 0)
+        audioProcessor.setEditorSize (getWidth(), getHeight());
 }

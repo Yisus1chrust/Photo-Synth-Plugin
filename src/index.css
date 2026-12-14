@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* ---- Responsive viewport scaling (see src/ViewportScaler.tsx, 1280x800 design canvas) ---- */
+html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+.viewport-scale-shell { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; }
+.viewport-scale-root { position: absolute; top: 0; left: 0; will-change: transform; }
+/* 100vh/100vw-based layouts resolve against the fixed design canvas instead of the live window. */
+.viewport-scale-root .h-screen { height: 800px; }
+.viewport-scale-root .max-h-screen { max-height: 800px; }
+.viewport-scale-root .min-h-screen { min-height: 800px; }
+.viewport-scale-root .w-screen { width: 1280px; }
+
 @layer utilities {
   /* Hardware Chassis & Panel Styling - Pure Matte Grayish-Black Theme */
   .vst-chassis {

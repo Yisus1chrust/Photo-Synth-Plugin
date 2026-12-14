@@ -485,6 +485,8 @@ void PhotoSynthAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
     juce::XmlElement root ("PhotoSynthState");
     root.setAttribute ("version", stateFormatVersion);
     root.setAttribute ("currentBpm", (double) currentBpm.load());
+    root.setAttribute ("editorW", getEditorWidth());
+    root.setAttribute ("editorH", getEditorHeight());
 
     if (auto paramsXml = apvts.copyState().createXml())
         root.addChildElement (paramsXml.release());
@@ -522,6 +524,8 @@ void PhotoSynthAudioProcessor::setStateInformation (const void* data, int sizeIn
     {
         paramsXml = xmlState->getChildByName (paramsType);
         slotsXml  = xmlState->getChildByName ("Slots");
+        setEditorSize (xmlState->getIntAttribute ("editorW", defaultEditorW),
+                       xmlState->getIntAttribute ("editorH", defaultEditorH));
     }
     else
     {

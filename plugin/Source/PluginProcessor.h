@@ -69,6 +69,17 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    // Last-used editor size, persisted in the session so the window reopens at that size.
+    static constexpr int defaultEditorW = 1280, defaultEditorH = 800;   // = React design canvas
+    static constexpr int minEditorW = 400, minEditorH = 300, maxEditorW = 2560, maxEditorH = 1600;
+    int  getEditorWidth() const noexcept  { return m_editorW.load(); }
+    int  getEditorHeight() const noexcept { return m_editorH.load(); }
+    void setEditorSize (int w, int h) noexcept
+    {
+        m_editorW.store (juce::jlimit (minEditorW, maxEditorW, w));
+        m_editorH.store (juce::jlimit (minEditorH, maxEditorH, h));
+    }
+
     // Image Slot Loading & Morphing
     void loadSlotAImage (const juce::Image& img, const juce::String& name = {});
     void loadSlotBImage (const juce::Image& img, const juce::String& name = {});
@@ -244,6 +255,7 @@ private:
     void updateBlendedImage();
 
     std::atomic<float> currentBpm { 120.0f };
+    std::atomic<int> m_editorW { defaultEditorW }, m_editorH { defaultEditorH };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PhotoSynthAudioProcessor)
 };
